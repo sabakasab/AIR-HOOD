@@ -1,0 +1,5 @@
+stl/*.stl
+*.stl
+.DS_Store
+*.bak
+*~
