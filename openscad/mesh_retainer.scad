@@ -1,4 +1,4 @@
-// Backing ring for a purchased insect mesh disc: slides into the pipe tip
+// Backing ring: clamps outdoor_mesh (or a bought disc) against the pipe tip lip
 include <common.scad>;
 
 module mesh_retainer() {

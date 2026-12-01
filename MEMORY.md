@@ -11,11 +11,11 @@ Wall-mounted **fake** kitchen/room exhaust for 3D print. Two independent assembl
 
 - CAD: OpenSCAD parametric → STL (`./scripts/export_stl.sh`). **No CI** — everything is built on the operator's laptop (the user dropped `.gitlab-ci.yml`). SolidWorks: rebuild from `docs/dimensions.md` or import an STL as reference.
 - Ø100 nominal duct. STLs are exported **in print orientation**; `stl/` is gitignored, the operator exports locally.
-- Indoor: `wall_mount` + `motor_bay` (baffle, electronics inside) + printed `impeller` + `grille_cover` (square 160 mm face, grille, LED boss, wire rib, screw skirt).
-- Outdoor: `outdoor_flange` + `outdoor_louvers` (42°, near the wall) + `outdoor_pipe` (rings + spokes mesh, blind cone, seat collar) + optional `mesh_retainer` for a bought mesh disc.
+- Indoor: `wall_mount` + `motor_bay` + `impeller` + `grille_cover`: **square Silent shell** (160 mm, wall `cover_body_wall`) hides the round skirt and reaches the wall plate (`cover_skirt_h = bay_h - face - gap`); grille + LED on the face; USB-C window on −Y. No exposed cylinder on a flat plate (looked like a missing wall insert).
+- Outdoor: `outdoor_flange` + `outdoor_louvers` (42°, near the wall) + `outdoor_pipe` (tip lip, blind cone, seat collar) + printable fine square mesh `outdoor_mesh` (pitch 3 mm / bar 0.9, clamped by `mesh_retainer`). Bought mosquito disc is optional fallback.
 - **Joints**: sliding fits, 0.3 mm radial clearance (`fit_slide`), closed with M3×10 self-tapping screws into Ø2.5 through-pilots (8 screws). No snaps, no spring contacts.
-- **Impeller**: 7 swept blades, 15° pitch, full-height tip shroud, printed hub-down. Height on the shaft is fixed by an M2×10 set screw between two blades; the bore is deeper than the shaft can reach, so nothing bottoms out. Operator datum: nose tip ≈12 mm proud of the light-trap ring face.
-- Motor is bought (shaft motor only). Defaults = ChipDip R140-08500 5 V card (body Ø21 × 39, shaft Ø2); the shaft length is not on the card — measure. Shopping: `docs/shopping.md` (Russian).
+- **Impeller**: no blind disk — 9 wide paddle blades with circumferential **заход** (`impeller_overlap_deg` 8 → ~4 mm at mid-radius), tip shroud, ~17 g PLA. Torch opacity from blade overlap when viewed along the axis. M2×8 set screw. Printed hub-down.
+- Motor is bought (shaft motor only). Defaults = ChipDip R140-08500 5 V (Ø21 × 39, shaft Ø2) — enough for the ~17 g overlapping impeller; same-envelope stronger 140-class only if a print comes out heavier. Shopping: `docs/shopping.md` (Russian).
 - Control: **RF remote** (receiver 3.0–4.2 V, toggle mode), motor + LED together, no switch on the housing, master switch inside the bay.
 - Power: 1S LiPo pouch 300–800 mAh with protection, TP4056 Type-C with protection, RPROG 3.9 kΩ (600–800 mAh) or 5.1 kΩ (300–500 mAh). **No boost**: the motor runs straight off the cell.
 - LED wires in a closed path: baffle notch → bay front notch → slot in the cover wire rib (+Y) → notch in the cover trap ring → channel to the LED. Probed by `wire_path`.
@@ -36,10 +36,10 @@ Wall-mounted **fake** kitchen/room exhaust for 3D print. Two independent assembl
 
 ## Gates — run both after any change to the model
 
-- `./scripts/export_stl.sh` (≈8 min): exports 8 STLs, any OpenSCAD diagnostic is an error, then `scripts/check_stl.py` (<1 s): exactly one closed shell per part (a sealed void is fine, an island is not), non-manifold / misoriented / degenerate faces, all lowest vertices on z = 0. `SKIP_STL_CHECK=1` skips the mesh gate.
-- `./scripts/check_fit.sh` (≈4 min, one OpenSCAD per core, `JOBS=n` limits): 15 `intersection()` probes from `openscad/check_fit.scad`. Fails on an overlap volume > 0.01 mm³ **and** on a probe that did not render cleanly (tripped assert, crash).
+- `./scripts/export_stl.sh` (≈8 min): exports STLs (incl. `outdoor_mesh`), any OpenSCAD diagnostic is an error, then `scripts/check_stl.py` (<1 s): exactly one closed shell per part (a sealed void is fine, an island is not), non-manifold / misoriented / degenerate faces, all lowest vertices on z = 0. `SKIP_STL_CHECK=1` skips the mesh gate.
+- `./scripts/check_fit.sh` (≈4 min, one OpenSCAD per core, `JOBS=n` limits): 17 `intersection()` probes from `openscad/check_fit.scad` (incl. `mesh_in_pipe` / `retainer_on_mesh`). Fails on an overlap volume > 0.01 mm³ **and** on a probe that did not render cleanly (tripped assert, crash).
 - Clean probes: an empty object exits 1 with "Current top level object is empty"; face-to-face contact exits 0 and warns "may not be a valid 2-manifold". Both pass — do not "fix" the script to treat them as errors.
-- State after the review fix pass: 8/8 parts one shell on the bed, 15/15 probes fit.
+- State after the review fix pass: parts one shell on the bed; fit probes cover indoor + outdoor mates (incl. `mesh_in_pipe`).
 
 ## OpenSCAD 2021.01 quirks met here
 
@@ -59,5 +59,6 @@ Wall-mounted **fake** kitchen/room exhaust for 3D print. Two independent assembl
 ## Process notes
 
 - Started empty repo; planned geometry + BOM, then implemented OpenSCAD + docs.
-- A full cartesian mesh on the pipe end was too heavy for OpenSCAD CGAL — switched to a rings + spokes mesh.
+- A full cartesian mesh **fused into** the pipe tip was too heavy for OpenSCAD CGAL — first switched to rings+spokes, then to a **separate** `outdoor_mesh` disc (additive XY lattice) so the pipe stays light to render.
 - The assistant never commits: the user does (`git` is local, no remote).
+- Preview PNGs: `./scripts/render_views.sh` → `renders/{parts,assembly}/` (PNGs gitignored; index `renders/README.md`).

@@ -14,6 +14,7 @@ use <grille_cover.scad>;
 use <outdoor_flange.scad>;
 use <outdoor_louvers.scad>;
 use <outdoor_pipe.scad>;
+use <outdoor_mesh.scad>;
 use <mesh_retainer.scad>;
 
 // ---- Bought parts in bay coordinates ----
@@ -89,8 +90,13 @@ module outdoor_assembly(ex) {
             rotate([180, 0, 0])
                 outdoor_pipe();
 
+    color("DimGray")
+        translate([0, 0, -(z_pipe + mesh_seat_z + ex)])
+            rotate([180, 0, 0])
+                outdoor_mesh();
+
     color("Black")
-        translate([0, 0, -(z_pipe + pipe_cone_z + 0.5 + ex)])
+        translate([0, 0, -(z_pipe + mesh_seat_z - retainer_h - 0.5 + 2 * ex)])
             rotate([180, 0, 0])
                 mesh_retainer();
 }

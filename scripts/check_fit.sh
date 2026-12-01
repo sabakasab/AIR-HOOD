@@ -23,7 +23,8 @@ fi
 pairs=(
   bay_on_mount cover_on_bay cover_on_mount impeller_in_bay impeller_in_cover
   impeller_path impeller_on_motor motor_in_bay battery_in_bay pcb_in_bay wire_path
-  louvers_on_flange pipe_on_flange pipe_on_louvers retainer_in_pipe
+  louvers_on_flange pipe_on_flange pipe_on_louvers mesh_in_pipe
+  retainer_in_pipe retainer_on_mesh
 )
 
 outDir="$(mktemp -d)"

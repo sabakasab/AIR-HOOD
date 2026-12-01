@@ -15,6 +15,7 @@ use <grille_cover.scad>;
 use <outdoor_flange.scad>;
 use <outdoor_louvers.scad>;
 use <outdoor_pipe.scad>;
+use <outdoor_mesh.scad>;
 use <mesh_retainer.scad>;
 
 pair = "none";
@@ -68,7 +69,8 @@ module impeller_at_mount() { translate([0, 0, mount_plate_t + impeller_z]) child
 
 module louvers_on_flange() { translate([0, 0, flange_z_louver]) children(); }
 module pipe_on_louvers() { translate([0, 0, flange_z_louver + louver_zone_len]) children(); }
-module retainer_in_pipe() { translate([0, 0, pipe_cone_z + 0.5]) children(); }
+module mesh_in_pipe() { translate([0, 0, mesh_seat_z]) children(); }
+module retainer_in_pipe() { translate([0, 0, mesh_seat_z - retainer_h - 0.5]) children(); }
 
 /* ===== Indoor ===== */
 if (pair == "bay_on_mount")
@@ -123,6 +125,16 @@ if (pair == "pipe_on_flange")
 if (pair == "pipe_on_louvers")
     intersection() { louvers_on_flange() outdoor_louvers(); pipe_on_louvers() outdoor_pipe(); }
 
+if (pair == "mesh_in_pipe")
+    intersection() { pipe_on_louvers() outdoor_pipe();
+        pipe_on_louvers() mesh_in_pipe() outdoor_mesh(); }
+
 if (pair == "retainer_in_pipe")
     intersection() { pipe_on_louvers() outdoor_pipe();
         pipe_on_louvers() retainer_in_pipe() mesh_retainer(); }
+
+if (pair == "retainer_on_mesh")
+    intersection() {
+        pipe_on_louvers() mesh_in_pipe() outdoor_mesh();
+        pipe_on_louvers() retainer_in_pipe() mesh_retainer();
+    }

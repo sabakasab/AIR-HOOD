@@ -21,7 +21,7 @@ there). `docs/assembly.md` explains the joints, `docs/electronics.md` the bought
 | duct_id | 95.2 | duct_od − 2 × wall |
 | fit_slide | 0.3 | radial clearance of every sliding joint |
 | Joint screw | M3×10 self-tapping | Ø3.4 clearance hole, Ø2.5 through-pilot |
-| Set screw | M2×10 DIN 913 | Ø2.4 clearance, Ø1.6 pilot |
+| Set screw | M2×8 DIN 913 | Ø2.4 clearance, Ø1.6 pilot |
 
 ## Indoor — stack in bay coordinates
 
@@ -70,11 +70,11 @@ Impeller (hub bottom = z 0 here, sits at bay z 48.7):
 
 | Feature | Value |
 |---------|------:|
-| Tip shroud | OD 93.2, height 15, wall 1.4 (ID 90.4) |
-| Hub | Ø22 × 11, conical nose +4 (to Ø9.9) |
-| Blades | 7, plate 1.0 thick, radial 34.8 (r 10.5 … 45.3), chord 10 → 19.7, pitch 15°, sweep 28°, rib 2.1 … 3.85 high |
-| Shaft bore | Ø2.15 × 8.1 deep, blind |
-| Set screw | M2×10, hub z 4.3; Ø2.4 clearance from r 4 outward, Ø1.6 pilot r 0 … 4.2; between two blades |
+| Tip shroud | OD 93.2, height 11.2, wall 1.0 (ID 91.2) |
+| Hub | Ø20 × 8, conical nose +3.2 |
+| Blades | 9 paddles, t 1.0, angular width 48° (40° pitch + 8° заход ≈ 4 mm at mid-r), pitch 14°, root rib; no blind disk |
+| Shaft bore | Ø2.15 × bore_depth, blind |
+| Set screw | M2×8, between two blades |
 
 Grille cover (print coordinates: face outer surface = z 0; assembly = flip about **Y**,
 face outer at bay z 94.4):
@@ -102,9 +102,10 @@ face outer at bay z 94.4):
 | Seat collar | 38 … 46 | OD 97.6, bore tapered Ø85.0 → Ø97.8 |
 | Pipe body | 38 … 130 | OD 100, ID 95.2 |
 | Blind cone | 74.6 … 118.6 | 44 tall, wall 1.6, tip Ø8 at the wall side, base Ø95.6 |
-| Mesh grid | 127.6 … 130 | 2.4 thick; frame ID 95.2; 5 rings + 24 spokes, bar 0.9 |
+| Tip lip | 129 … 130 | wall OD 100, opening Ø92.0; catches `outdoor_mesh` |
+| outdoor_mesh | 127.6 … 129 | OD 94.6, t 1.4; square lattice pitch 3.0 / bar 0.9, rim 2.2 |
 | Collar lip | 122 … 130 | OD 103 |
-| Retainer (optional) | 119.1 … 127.1 | OD 94.6, ID 89.8, 8 long; clamps a mesh disc against the grid |
+| mesh_retainer | 119.1 … 127.1 | OD 94.6, ID 89.8, 8 long; clamps the mesh against the tip lip |
 | **Total from the wall** | | **130** |
 
 Screw joints, outdoor (all M3×10, at 0° / 180°):
@@ -140,11 +141,12 @@ Screw joints, outdoor (all M3×10, at 0° / 180°):
 |------|---------------------------------|------------:|------------------:|--------------------|
 | wall_mount | same (plate on the bed) | 70.31 | 87 g | 140 × 140 × 9 |
 | motor_bay | z = 51.4 − bay z (light trap down) | 94.98 | 118 g | 108 × 108 × 51.4 |
-| impeller | same (hub on the bed) | 19.33 | 24 g | Ø93.2 × 15 |
+| impeller | same (hub on the bed) | 13.98 | 17 g | Ø93.2 × 11.2 |
 | grille_cover | same as print coordinates (face down) | 116.59 | 145 g | 160 × 160 × 61 |
 | outdoor_flange | same (plate on the bed) | 80.89 | 100 g | 140 × 140 × 16 |
 | outdoor_louvers | same as louver coordinates (z 0 … 28) | 33.03 | 41 g | 100 × 100 × 28 |
-| outdoor_pipe | z = 92 − pipe z (mesh end down); pipe z 0 = flange z 38 | 110.65 | 137 g | 103 × 103 × 102 |
+| outdoor_pipe | z = 92 − pipe z (tip down); pipe z 0 = flange z 38 | (re-export) | | 103 × 103 × 102 |
+| outdoor_mesh | flat | (re-export) | | Ø94.6 × 1.4 |
 | mesh_retainer | same | 5.55 | 7 g | 94.6 × 94.6 × 8 |
 
 Volumes are the solid mesh; a 20–30 % infill print weighs roughly half of that. The

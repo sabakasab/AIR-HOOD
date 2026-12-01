@@ -62,31 +62,41 @@ motor_saddle_t     = 2.8;   // saddle / centring ring wall
 motor_tie_w        = 2.5;   // zip tie width
 motor_tie_z        = 10;    // front tie, from the motor rear face
 
-/* ===== Printed impeller (axial, full-height tip shroud) ===== */
+/* ===== Printed impeller (wide overlapping blades, no blind disk) ===== */
 impeller_od        = duct_id - 2.0;
 impeller_baffle_gap = 0.3;  // hub bottom above the baffle
-impeller_hub_d     = 22;
-impeller_hub_h     = 11;
-impeller_nose_h    = 4;
-impeller_blade_n   = 7;
-impeller_blade_t   = 1.0;
-impeller_pitch_deg = 15;    // mild pitch — looks real, weak reverse blow
-impeller_sweep_deg = 28;
+impeller_hub_d     = 20;
+impeller_hub_h     = 8;
+impeller_nose_h    = 3.2;
+impeller_blade_n   = 9;     // Silent-like density
+impeller_blade_t   = 1.0;   // paddle thickness (axial)
+impeller_pitch_deg = 14;    // mild reverse blow; keeps ~cos(pitch) of the overlap
 impeller_blade_w   = (impeller_od - impeller_hub_d) / 2 - 0.8;
-impeller_chord_hub = 10;
-impeller_chord_tip = 19.7; // tips reach the top of the shroud
-impeller_shroud_t  = 1.4;
+impeller_shroud_t  = 1.0;
+// Angular "заход": each paddle covers pitch + overlap when viewed along the axis.
+// ~3–4 mm overlap at mid-radius → torch-opaque without a solid disk.
+impeller_overlap_deg = 8;
+impeller_r_hub     = impeller_hub_d / 2;
+impeller_r_tip     = impeller_od / 2 - impeller_shroud_t;
+impeller_blade_a   = 360 / impeller_blade_n + impeller_overlap_deg;
+// Chord lengths (for docs / asserts); geometry uses rotate_extrude(angle=…)
+impeller_chord_hub = 2 * impeller_r_hub * sin(impeller_blade_a / 2);
+impeller_chord_tip = 2 * impeller_r_tip * sin(impeller_blade_a / 2);
 set_screw_pilot_d  = 1.6;   // pilot for an M2 self-tapping screw
 set_screw_clear_d  = 2.4;
-set_screw_len      = 10;
+set_screw_len      = 8;
 set_screw_thread   = 3;     // engagement on the hub side
 
-/* ===== Grille cover (Silent CZ-like square face) ===== */
-cover_face         = 160;   // square front panel
+/* ===== Grille cover (Silent CZ-like square body) ===== */
+cover_face         = 160;   // square outer body / face
 cover_face_t       = 3.0;
 cover_corner_r     = 12;
-cover_skirt_t      = 2.4;
-cover_skirt_h      = baffle_offset + bay_socket_len;
+cover_body_wall    = 2.6;   // square shell wall (hides the round skirt)
+cover_skirt_t      = 2.4;   // round mating skirt around the bay
+// Deep enough that the square body reaches the wall plate — no bay cylinder
+// visible between the cover and the wall (Silent flush look).
+cover_wall_gap     = 1.0;   // square shell rear → wall_mount face
+cover_skirt_h      = bay_h - cover_face_t - cover_wall_gap;
 cover_trap_h       = 6;     // light-trap ring on the inner face
 grille_bar_t       = 2.0;
 grille_ring_n      = 5;
@@ -111,17 +121,20 @@ louver_count       = 6;
 louver_t           = 1.6;
 louver_angle       = 42;    // degrees from the duct axis (prints without support)
 louver_zone_len    = 28;
-mesh_bar_t         = 0.9;
-mesh_frame_t       = 2.4;
-mesh_ring_n        = 5;
-mesh_spoke_n       = 24;
+// Tip stop lip (printed into the pipe) + separate fine mesh disc (outdoor_mesh).
+mesh_lip_t         = 1.0;   // axial thickness of the tip stop ring
+mesh_lip_w         = 1.6;   // radial inward catch for the mesh disc
+mesh_fine_t        = 1.4;   // printable fine mesh disc thickness
+mesh_fine_pitch    = 3.0;   // square cell pitch (≈2.1 mm openings with bar 0.9)
+mesh_fine_bar      = 0.9;   // lattice bar (≥ 2× 0.4 mm nozzle)
+mesh_fine_frame    = 2.2;   // solid rim of the mesh disc
 pipe_seat_len      = 10;    // pipe rear ring inside the louver front
 pipe_seat_t        = 5.0;
 blind_cone_h       = 44;    // insect / depth cone inside the pipe
 blind_cone_wall    = 1.6;
 collar_h           = 8;    // lip over the mesh end
 collar_overhang    = 1.5;
-retainer_h         = 8;     // mesh backing ring inside the pipe tip
+retainer_h         = 8;     // backing ring clamps outdoor_mesh against the tip lip
 outdoor_screw_angles = [0, 180];
 
 /* ===== Preview helpers ===== */
@@ -153,7 +166,10 @@ led_hole_depth     = wire_slot_z + wire_slot_h - 0.2;
 flange_z_louver    = flange_t + flange_stub_h;           // louver rear face, from the wall
 pipe_z_louver      = louver_zone_len - pipe_seat_len;    // pipe rear ring start
 pipe_body_len      = pipe_len - louver_zone_len;
-pipe_cone_z        = pipe_body_len - mesh_frame_t - retainer_h - 1;  // cone base, 0.5 mm for a mesh disc
+mesh_fine_od       = duct_id - 2 * fit_slide;          // slides in the pipe bore
+mesh_lip_id        = duct_id - 2 * mesh_lip_w;         // tip opening the mesh butts against
+mesh_seat_z        = pipe_body_len - mesh_lip_t - mesh_fine_t;  // mesh rear face
+pipe_cone_z        = mesh_seat_z - retainer_h - 1;     // cone base; 1 mm gap before retainer
 bay_spigot_r       = bay_od / 2 - 0.6;                   // bay rear, sits in the mount cup
 mount_cup_r_in     = bay_spigot_r + fit_slide;
 cover_skirt_id     = bay_od + 2 * fit_slide;
@@ -180,13 +196,19 @@ assert(
     impeller_hub_d / 2 - (set_screw_len - set_screw_thread) > motor_shaft_d / 2 + 1,
     "Set screw leaves no thread on the shaft: shorten set_screw_len"
 );
+assert(impeller_overlap_deg > 0,
+       "Need blade overlap (заход) for torch opacity without a blind disk");
 assert(
-    impeller_hub_h / 2 + impeller_chord_tip / 2 * cos(impeller_pitch_deg) >= impeller_shroud_h - 0.1,
-    "Blade tips do not reach the top of the shroud: raise impeller_chord_tip"
+    impeller_hub_h / 2 + impeller_chord_tip / 2 * cos(impeller_pitch_deg)
+        >= impeller_shroud_h - 0.1,
+    "Blade tips do not reach the top of the shroud: raise overlap / chord"
 );
 assert(impeller_z + set_screw_z - 1 > bay_front_z,
        "No room for the hex key at the set screw: raise set_screw_z");
 assert(pipe_cone_z - blind_cone_h > pipe_seat_len + 6, "Cone tip hits the pipe seat collar");
+assert(mesh_fine_od > mesh_lip_id + 1.0, "Mesh disc does not catch on the tip lip");
+assert(mesh_fine_pitch - mesh_fine_bar >= 1.6, "Mesh openings too small to print cleanly");
+assert(mesh_fine_bar >= 0.8, "Mesh bars thinner than a 0.4 mm nozzle can print");
 assert(pocket_z1 + 4 <= baffle_z, "Battery pocket hits the baffle");
 assert(
     batt_l + 2 * (batt_clear + batt_wall) <

@@ -1,5 +1,6 @@
 stl/*.stl
 *.stl
+renders/**/*.png
 .DS_Store
 *.bak
 *~

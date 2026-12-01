@@ -7,7 +7,7 @@ Dimensions and fits: [dimensions.md](dimensions.md). Wiring: [electronics.md](el
 | Item | Qty | Used for |
 |------|----:|----------|
 | M3×10 self-tapping screw (for plastics, pan or countersunk head) | 8 | 2 bay → wall plate, 2 cover → bay, 2 louvers → flange, 2 pipe → louvers |
-| M2×10 socket set screw, fully threaded (DIN 913) | 1 | impeller on the motor shaft |
+| M2×8 socket set screw, fully threaded (DIN 913) | 1 | impeller on the motor shaft |
 | Zip tie 2.5 mm | 2 | motor in the saddle (clamp + stop) |
 | Small zip tie ~100 mm | 1 | TP4056 board in its grooves |
 | Velcro strap 10 mm, ~150 mm | 1 | battery on the shelf |
@@ -22,12 +22,13 @@ All STLs are exported in print orientation. Layer 0.2 mm, 3 perimeters, 20–30 
 |------|----------|-------------|----------|-------|
 | `wall_mount` | PLA | plate on the bed | none | |
 | `motor_bay` | PLA | light-trap ring on the bed | **build plate only** | Supports land under the baffle centre, 3 mm above the bed. Everything inside stands on the baffle; the PCB fins are short one-sided bridges, sag there is harmless. |
-| `impeller` | PLA | hub on the bed | none | Each blade layer is a single line bridged from the hub to the shroud. Print slow (≤ 40 mm/s) for clean blade roots. |
+| `impeller` | PLA | hub on the bed | none | Wide overlapping paddles + tip shroud; root ribs bridge to the hub. Print slow (≤ 40 mm/s) so the thin paddles bond. |
 | `grille_cover` | PLA | face on the bed | none | The wire rib stands on the trap ring. |
 | `outdoor_flange` | PETG / ASA | plate on the bed | none | |
 | `outdoor_louvers` | PETG / ASA | as exported | none | 42° slabs |
-| `outdoor_pipe` | PETG / ASA | mesh end on the bed | none | 102 mm tall |
-| `mesh_retainer` | PETG | flat | none | only with a purchased mesh disc |
+| `outdoor_pipe` | PETG / ASA | tip on the bed | none | 102 mm tall; tip lip catches `outdoor_mesh` |
+| `outdoor_mesh` | PETG / ASA | flat | none | fine lattice; print slow (≤ 40 mm/s), 100 % infill |
+| `mesh_retainer` | PETG | flat | none | clamps `outdoor_mesh` against the tip lip |
 
 The sliding fits use 0.3 mm radial clearance: print one part first (the bay) and check it
 with the cover before running the whole set. If a fit is tight, sand the spigot — do not
@@ -53,7 +54,7 @@ by the screw.
 6. **Impeller.** Slide it onto the shaft, nose toward the cover, until the nose tip
    stands about 12 mm proud of the light-trap ring face. The hub bottom then clears the
    baffle by 0.3 mm (a strip of paper). The bore is deeper than the shaft, so nothing
-   bottoms out — the set screw fixes the height. Tighten the M2×10 set screw between two
+   bottoms out — the set screw fixes the height. Tighten the M2×8 set screw between two
    blades, hex key from the front. Check that the impeller turns free of the baffle and
    the light trap.
 7. **LED.** Push the LED into the cover hole from the front until flush. Bend the legs
@@ -76,8 +77,9 @@ by the screw.
 
 1. `outdoor_louvers` over the flange spigot, 2 × M3×10 through the louver tube into the
    spigot pads (one on each side).
-2. Optional: drop a mesh disc into the pipe tip, `mesh_retainer` behind it (flat side to
-   the disc).
+2. From the rear of the pipe tip: slide `outdoor_mesh` in until it seats on the tip lip,
+   then `mesh_retainer` behind it (presses the disc against the lip). Optional: a bought
+   mosquito disc instead of / in front of the print.
 3. `outdoor_pipe` with its rear ring into the louver front, 2 × M3×10 through the louver
    tube into the ring.
 4. Flange to the exterior wall, coaxial with the indoor unit (visual only).
@@ -92,8 +94,8 @@ by the screw.
 
 ## Flashlight test (must pass)
 
-1. Indoor, motor **off**: shine a torch through the grille → dark cavity and blade faces
-   only, no plaster or blank wall visible.
+1. Indoor, motor **off**: shine a torch through the grille → overlapping paddles block
+   the line of sight (заход); no bright baffle between blades.
 2. Indoor, motor **on**: weak airflow only. A strong draught into the room means the
    impeller pitch or speed is too high — accept as is for stealth, or use a lower voltage.
 3. Outdoor: torch into the mesh → louvers and the blind cone hide the wall; no "end of

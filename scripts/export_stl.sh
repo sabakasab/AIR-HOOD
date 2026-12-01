@@ -26,6 +26,7 @@ parts=(
   outdoor_flange
   outdoor_louvers
   outdoor_pipe
+  outdoor_mesh
   mesh_retainer
 )
 

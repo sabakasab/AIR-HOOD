@@ -16,8 +16,9 @@ Every STL in `stl/` is exported **in its print orientation** — slice it as it 
 | `grille_cover` | Square face, grille, LED boss, wire rib, screw skirt | face down |
 | `outdoor_flange` | Outdoor square base (blind well), duct stub, louver spigot | plate on the bed |
 | `outdoor_louvers` | Fixed 42° louvers near the wall | as is |
-| `outdoor_pipe` | Pipe + mesh + blind cone + louver seat ring | mesh end down |
-| `mesh_retainer` | Optional clamp ring for a purchased mesh disc | flat |
+| `outdoor_pipe` | Pipe + tip lip + blind cone + louver seat ring | tip down |
+| `outdoor_mesh` | Fine square-cell mesh disc for the pipe tip | flat |
+| `mesh_retainer` | Clamp ring for `outdoor_mesh` (or a bought disc) | flat |
 
 ## Quick start
 
@@ -25,8 +26,8 @@ Everything runs on the operator's laptop; there is no CI.
 
 ```bash
 python3 -m pip install numpy scipy    # both check scripts need them
-./scripts/export_stl.sh               # 8 STLs -> stl/, then the mesh gate (≈8 min)
-./scripts/check_fit.sh                # 15 interference probes (≈4 min, one OpenSCAD per core)
+./scripts/export_stl.sh               # STLs -> stl/, then the mesh gate (≈8 min)
+./scripts/check_fit.sh                # interference probes (≈4 min, one OpenSCAD per core)
 ```
 
 Needs `openscad` in `PATH` (or set `OPENSCAD=/path/to/openscad`). `check_fit.sh` starts one
@@ -59,7 +60,7 @@ if your parts differ from the defaults, then re-run both scripts and re-export.
   nothing of the baffle or the wall visible through the grille.
 - **LED wires** run in a closed path: baffle notch → bay front notch → slot in the cover
   wire rib → notch in the trap ring → channel to the LED.
-- **Outdoor**: fixed louvers near the wall + fine mesh at the tip + blind cone behind it.
+- **Outdoor**: fixed louvers near the wall + printable fine mesh disc at the tip + blind cone behind it.
 
 ## Docs
 
