@@ -1,62 +1,92 @@
 # Electronics — RF remote fake hood
 
-No external switch on the housing. On/off via RF keyfob (“by air” look).
+No switch on the housing: on/off via an RF keyfob. A master switch inside the bay cuts
+the cell for storage. The motor runs straight off the 1S cell — no boost converter.
 
-Concrete Moscow SKUs and shop links: **[shopping.md](shopping.md)**.
+Moscow SKUs and shop links: **[shopping.md](shopping.md)** (Russian).
 
 ## BOM (buy)
 
 | Item | Spec | Notes |
 |------|------|-------|
-| DC motor | 5 V, body ~Ø21×25–39; **shaft often Ø2 mm** (ChipDip R140-08500) | Not a ready PC fan; retune `motor_shaft_d` after purchase |
-| Impeller | **Printed** (`impeller.scad`) | Low pitch, dense blades |
-| Li-ion cell | **LiPo 1S 600–1000 mAh** (≤45×25×9) or 14500 | ~60 min motor+LED; fits cradle in `motor_bay` |
-| Charger | TP4056 with protection, Type-C mini | On internal PCB shelf; port at bay bottom cutout |
-| Boost | 5 V / ≥0.5 A, or TP4056+boost combo | Same compartment behind baffle |
-| RF kit | 433 MHz mini RX **3.6–24 V** + keyfob, toggle | Inside bay; **not** 220 V; no external switch on housing |
-| LED | 5 mm | Status “running” |
-| Resistor | 220–470 Ω for LED | Match LED Vf and 5 V rail |
-| Wire | 26–28 AWG silicone | Motor + LED + RX |
-| Set screw / glue | M2 × 4–6 or CA on Ø2 shaft | Impeller hub |
+| DC motor | 3–6 V class, body ≤ Ø21 × 39 mm, shaft Ø2 × ≥ 10 mm (ChipDip R140-08500 5 V) | Sits in the bay saddle. Measure body and shaft after purchase, set `motor_*` in `config.scad`, re-run the checks |
+| LiPo pouch 1S | 300–800 mAh, ≤ 45 × 25 × 9 mm, **with protection PCB** | Lies flat on the bay shelf. No 18650 — it does not fit |
+| Charger board | TP4056 **Type-C with protection** (DW01 + FS8205), about 26 × 17 mm | On edge in the bay grooves. Charge current ≤ 0.5 C: replace `RPROG` — most boards ship with 1.2 kΩ (1 A) |
+| RF kit | 433 MHz receiver + keyfob, receiver supply must cover **3.0–4.2 V** (e.g. modules marked 3.6–24 V DC), **toggle** mode | Never a 220 V module |
+| MOSFET | only for a receiver with a logic output: IRLML6344 / AO3400 (SOT-23) or similar logic-level N-channel | A receiver with a relay output needs nothing else |
+| LED | 5 mm, diffused | In the cover boss |
+| Resistor | 220 Ω for red/green, 100 Ω for white/blue | LED ballast from the 3.0–4.2 V rail |
+| Capacitor | 100 nF ceramic | Across the motor terminals (brush noise into the receiver) |
+| Fuse | 1 A (polyfuse or a miniature fuse holder) | In the battery lead — the cell can deliver far more than the wiring can take |
+| Master switch | any small slide or toggle switch | Inside the bay |
+| Wire | 26–28 AWG silicone, 2 colours | Motor, LED (two wires ~200 mm), receiver |
 
-## Wiring (ASCII)
+## Wiring
 
 ```
-[18650] --+-- [TP4056 BAT+/-]
-          |
-          +-- [Boost 5V OUT] --+-- [RF RX VCC]
-                               |
-                               +-- [RF RX OUT] --> gate/coil
-                               |
-                               +-- MOSFET/relay NO --+-- [Motor +]
-                                                     +-- [LED +]-R-
-                               GND ------------------+-- [Motor -]
-                                                     +-- [LED -]
-                                                     +-- [RX GND]
+LiPo + ────[fuse 1 A]────[master switch]──── TP4056 B+
+LiPo − ───────────────────────────────────── TP4056 B−
+
+TP4056 OUT+ ──┬── receiver V+
+               └── relay COM            (relay-output receiver)
+TP4056 OUT− ───── GND common
+
+receiver relay NO ──┬── motor + ──[100 nF]── motor − ── GND
+                    └── LED + ──[R]── LED − ── GND
+
+-- or, for a logic-output receiver --
+receiver OUT ── MOSFET gate (+ 100 kΩ to GND)
+TP4056 OUT+ ── motor + , LED + (through R)
+MOSFET drain ── motor − , LED −        MOSFET source ── GND
 ```
 
-Remote button toggles RX output → motor and LED together.
+One keyfob button toggles motor and LED together. On a learning receiver: press its
+learn button, press the keyfob button once.
 
-## Placement
+- Motor wires twisted together, 100 nF right at the terminals.
+- The receiver output must not feed back into the charger: take the load from `OUT+`/`OUT−`
+  (through the protection), never from `B+`.
+- LED wires run from the bay through the closed path in [assembly.md](assembly.md);
+  allow 200 mm.
 
-- Battery cradle + PCB shelf: **inside** `motor_bay`, behind the baffle (no external pocket).
-- Charge USB-C: cutout at bottom of bay cylinder.
-- LED: `grille_cover` boss; wires through baffle wire holes.
-- Access: unsnap grille → impeller; unsnap bay from wall plate for battery/RF service.
+## Placement (inside the bay, behind the baffle)
 
-## Runtime target (~60 min)
+- Motor in the saddle, two zip ties. Battery flat on the +Y shelf (the hood top),
+  velcro strap. TP4056 on edge in the grooves, USB-C in the cutout at the bay bottom.
+- Receiver and MOSFET/relay: the free space beside the motor (left or right of the
+  saddle, between it and the bay wall). Fix with double-sided foam tape or a wire
+  clamp; keep 5 mm clear of the board grooves and of the battery.
+- Antenna (17 cm wire on 433 MHz receivers): run it straight up along the inside of
+  the bay wall. PLA is transparent for RF, but keep the wire off the motor and battery.
+- Master switch and fuse reachable from the open rear of the bay (the wall plate comes
+  off with 2 screws).
 
-| Load | Estimate |
+## Charging
+
+- `RPROG` sets the current: I = 1.2 V / RPROG. Stock 1.2 kΩ = 1 A is too much for a
+  small pouch. 3.9 kΩ ≈ 310 mA for 600–800 mAh cells, 5.1 kΩ ≈ 240 mA for 300–500 mAh.
+- Switch the master switch off while charging: the TP4056 has no load sharing, a running
+  motor keeps it from terminating.
+- USB-C cable with a **straight** plug (overmold ≤ 12.4 × 6.5 mm); right-angle overmolds
+  do not fit the 13 × 13 cutout.
+- Charge cut-off 4.2 V; the protection board cuts the load at about 3.0 V. Charge when
+  the impeller visibly slows down.
+
+## Runtime (estimate)
+
+| Load | At 3.7 V |
 |------|----------|
-| Motor (R140 + mild impeller) | ~100–180 mA @ 5 V |
-| LED + RX | ~25–40 mA |
-| Total | ~150–220 mA |
-| Pack | 600–1000 mAh 1S → **~45–90 min** usable after boost losses |
+| Motor R140 with the impeller, free-running | ~80–150 mA |
+| LED | ~10 mA |
+| Receiver | ~5 mA standby, ~40 mA while a relay module is on |
+| Total | ~100–200 mA |
 
-Size the pack for **about one hour**, not all-day.
+500 mAh pack → 3–4 h; 800 mAh pack → 5–7 h. The receiver's standby current drains the
+pack in about a week — that is what the master switch is for.
 
 ## Rejected
 
-- Spring/pogo contacts in the cover (operator preference).
-- Visible wall switch.
-- Always-on without remote (battery life + less “air control” story).
+- Boost converter (5 V / 12 V): motor and wide-input receivers run from 3.0–4.2 V
+  directly; a boost only costs efficiency and space.
+- 18650 cell: does not fit the bay; the pouch does.
+- Spring/pogo contacts in the cover; a visible wall switch; always-on without remote.

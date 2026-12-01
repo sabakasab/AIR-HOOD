@@ -20,52 +20,21 @@ module square_plate(side, t, hole_d, hole_span) {
     }
 }
 
-// Male snap hook (points +Z, overhang toward +X by default)
-module snap_hook(w = snap_w, h = snap_h, t = snap_t, oh = snap_overhang) {
-    cube([t, w, h]);
-    translate([0, 0, h])
-        hull() {
-            cube([t, w, 0.1]);
-            translate([-oh, 0, oh])
-                cube([t + oh, w, 0.1]);
-        }
-}
-
-// Female pocket for snap (cut from solid)
-module snap_pocket(w = snap_w, h = snap_h, t = snap_t, oh = snap_overhang, gap = snap_gap) {
-    translate([-gap, -gap, -gap])
-        cube([t + oh + 2 * gap, w + 2 * gap, h + oh + 2 * gap]);
-}
-
-module snap_ring_hooks(r, count = snap_count, z = 0) {
-    for (i = [0 : count - 1]) {
-        a = i * 360 / count;
-        rotate([0, 0, a])
-            translate([r, -snap_w / 2, z])
-                snap_hook();
-    }
-}
-
-module snap_ring_pockets(r, count = snap_count, z = 0) {
-    for (i = [0 : count - 1]) {
-        a = i * 360 / count;
-        rotate([0, 0, a])
-            translate([r - snap_gap, -snap_w / 2 - snap_gap, z])
-                snap_pocket();
-    }
-}
-
-module countersink_hole(d, t, cs = 2) {
-    cylinder(d = d, h = t + 0.2);
-    translate([0, 0, t - cs])
-        cylinder(d1 = d, d2 = d + 2 * cs, h = cs + 0.1);
-}
-
-module rounded_cube(size, r = 2) {
+module rounded_square(side, r, h) {
     hull() {
-        for (x = [r, size[0] - r], y = [r, size[1] - r]) {
-            translate([x, y, 0])
-                cylinder(r = r, h = size[2]);
+        for (x = [r, side - r], y = [r, side - r]) {
+            translate([x - side / 2, y - side / 2, 0])
+                cylinder(r = r, h = h);
         }
+    }
+}
+
+// Hole from radius r_in to r_out, repeated on a bolt circle
+module radial_hole(angles, r_in, r_out, z, d) {
+    for (a = angles) {
+        rotate([0, 0, a])
+            translate([r_in - 0.1, 0, z])
+                rotate([0, 90, 0])
+                    cylinder(d = d, h = r_out - r_in + 0.2);
     }
 }

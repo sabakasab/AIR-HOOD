@@ -1,4 +1,4 @@
-// Indoor wall mount — flat plate only (battery/RF live inside motor_bay)
+// Indoor wall mount — flat plate with a cup around the motor_bay rear
 include <common.scad>;
 
 module wall_mount() {
@@ -6,34 +6,28 @@ module wall_mount() {
         union() {
             square_plate(mount_plate, mount_plate_t, mount_hole_d, mount_hole_spacing);
 
+            // Cup: centres the bay rear and carries the bay screws
             translate([0, 0, mount_plate_t])
-                duct_tube(duct_od, duct_id, mount_ring_h);
-
-            // Bay registration lip
-            translate([0, 0, mount_plate_t])
-                difference() {
-                    cylinder(d = bay_od - 0.4, h = 4);
-                    translate([0, 0, -0.1])
-                        cylinder(d = duct_od + 0.4, h = 4.2);
-                }
+                duct_tube(
+                    2 * (mount_cup_r_in + mount_cup_wall),
+                    2 * mount_cup_r_in,
+                    mount_lip_h
+                );
         }
 
-        // Shallow false well (black paint) — no through-hole
-        translate([0, 0, -0.1])
-            cylinder(d = duct_id - 4, h = mount_plate_t + mount_ring_h + 0.2);
-
-        snap_ring_pockets(
-            r = bay_od / 2 - bay_wall - snap_t - 0.5,
-            z = mount_plate_t + 1
+        // Bay screws through the cup
+        radial_hole(
+            angles = screw_angles,
+            r_in = mount_cup_r_in,
+            r_out = mount_cup_r_in + mount_cup_wall,
+            z = mount_plate_t + mount_lip_h / 2,
+            d = screw_clear_d
         );
-    }
 
-    translate([0, 0, mount_plate_t])
-        difference() {
-            cylinder(d = duct_id - 3.5, h = 3);
-            translate([0, 0, 0.8])
-                cylinder(d1 = duct_id - 8, d2 = duct_id - 14, h = 2.3);
-        }
+        // Blind conical well (black paint) — plate stays solid behind it
+        translate([0, 0, mount_plate_t - 2])
+            cylinder(d1 = duct_id - 14, d2 = duct_id - 2, h = 2.1);
+    }
 }
 
 wall_mount();

@@ -1,39 +1,43 @@
-// Outdoor square wall flange with duct stub
-include <common.scad>;
+// Outdoor square wall flange with duct stub and louver spigot
+include <common.scad>
+
+spigot_od = duct_id - 2 * fit_slide;
+spigot_id = spigot_od - 2 * flange_socket_wall;
+stub_id   = spigot_id + 0.4;   // bore steps outward toward the wall
 
 module outdoor_flange() {
     difference() {
         union() {
             square_plate(flange_side, flange_t, flange_hole_d, flange_hole_span);
 
-            // Short stub for pipe / louvers registration
-            translate([0, 0, flange_t])
-                duct_tube(duct_od, duct_id, 10);
+            // Stub
+            translate([0, 0, flange_t - 0.5])
+                duct_tube(duct_od, stub_id, flange_stub_h + 0.5);
 
-            // Alignment lip for louvers block
-            translate([0, 0, flange_t + 8])
-                difference() {
-                    cylinder(d = duct_od - 0.6, h = 4);
-                    translate([0, 0, -0.1])
-                        cylinder(d = duct_id + 0.4, h = 4.2);
-                }
+            // Spigot: louvers slide over it and butt against the stub
+            translate([0, 0, flange_t + flange_stub_h - 0.5])
+                duct_tube(spigot_od, spigot_id, flange_socket_len + 0.5);
+
+            // Screw pads on the spigot bore: full thread length for the louver screws
+            for (a = outdoor_screw_angles)
+                rotate([0, 0, a])
+                    translate([spigot_id / 2 - flange_pad_t, -boss_w / 2, flange_t + flange_stub_h - 0.5])
+                        cube([flange_pad_t + 0.6, boss_w, flange_socket_len + 0.5]);
         }
 
-        // Blind well (no through-hole) — black paint target
-        translate([0, 0, -0.1])
-            cylinder(d = duct_id - 2, h = flange_t + 0.2);
+        // Blind conical well (black paint) — plate stays solid behind it
+        translate([0, 0, flange_t - 2])
+            cylinder(d1 = duct_id - 16, d2 = stub_id - 0.2, h = 2.1);
 
-        // Snap pockets for louvers module
-        snap_ring_pockets(r = duct_od / 2 - duct_wall - snap_t - 0.5, z = flange_t + 2);
+        // Through-pilots for the louver screws
+        radial_hole(
+            angles = outdoor_screw_angles,
+            r_in = spigot_id / 2 - flange_pad_t - 0.1,
+            r_out = spigot_od / 2 + 0.1,
+            z = flange_t + flange_stub_h + flange_socket_len / 2,
+            d = screw_pilot_d
+        );
     }
-
-    // False depth cone (masks flashlight)
-    translate([0, 0, flange_t])
-        difference() {
-            cylinder(d = duct_id - 1.5, h = 4);
-            translate([0, 0, 1])
-                cylinder(d1 = duct_id - 6, d2 = duct_id - 16, h = 3.1);
-        }
 }
 
 outdoor_flange();
